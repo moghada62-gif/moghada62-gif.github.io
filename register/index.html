@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استمارة التسجيل — [اسم الجهة]</title>
+
+<!-- ============================================================
+     استمارة التسجيل — تُرفع كـ register/index.html
+     قبل النشر:
+     1) افتح كتلة CONFIG أسفل الصفحة واملأ:
+        - formId: الجزء بعد /d/e/ في رابط viewform الخاص بنموذج Google.
+        - fields: أرقام entry.XXXXXXXX لكل سؤال بنفس الترتيب.
+        - orgName: اسم الجهة.
+        - whatsapp: رقم الواتساب بصيغة دولية بدون + (مثال: 2010XXXXXXXX).
+     2) استبدل [اسم الجهة] في هذه الصفحة (العنوان أعلاه والترويسة).
+     3) ضع الشعار logo.png (PNG شفاف أبيض) بجانب هذا الملف.
+     ============================================================ -->
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy: #0d2240;
+    --navy-2: #1a4276;
+    --bg: #edf1f7;
+    --error: #c0392b;
+    --whatsapp: #25d366;
+  }
+
+  body {
+    font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: #1c2733;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* الترويسة الكحلية */
+  .hero {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff;
+    text-align: center;
+    padding: 32px 16px 72px;
+  }
+
+  .hero img {
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 { font-size: 1.5rem; font-weight: 700; }
+  .hero p { font-size: 0.95rem; color: rgba(255,255,255,0.8); margin-top: 4px; }
+
+  /* البطاقة */
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(13, 34, 64, 0.10);
+    max-width: 560px;
+    margin: -48px auto 48px;
+    padding: 28px 20px 32px;
+    width: calc(100% - 32px);
+  }
+
+  .field { margin-bottom: 22px; }
+
+  label, .group-label {
+    display: block;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+
+  .req { color: var(--error); }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  select {
+    width: 100%;
+    font-size: 16px; /* يمنع التكبير التلقائي في آيفون */
+    font-family: inherit;
+    padding: 14px 14px;
+    border: 1.5px solid #c9d3e0;
+    border-radius: 10px;
+    background: #fbfcfe;
+    color: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23556' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 14px center;
+    padding-left: 38px;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--navy-2);
+    box-shadow: 0 0 0 3px rgba(26, 66, 118, 0.15);
+  }
+
+  .ltr { direction: ltr; text-align: left; }
+
+  .hint { font-size: 0.82rem; color: #5b6b7f; margin-top: 6px; }
+
+  .error {
+    display: none;
+    color: var(--error);
+    font-size: 0.82rem;
+    margin-top: 6px;
+  }
+  .field.invalid .error { display: block; }
+  .field.invalid input,
+  .field.invalid select { border-color: var(--error); }
+
+  /* كروت اختيار الدرجة */
+  .degree-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .degree-grid .full { grid-column: 1 / -1; }
+
+  .radio-card {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+
+  .radio-card input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .radio-card span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 56px;
+    padding: 12px 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 1.5px solid #c9d3e0;
+    border-radius: 10px;
+    background: #fbfcfe;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .radio-card input:checked + span {
+    border-color: var(--navy-2);
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .radio-card input:focus-visible + span {
+    box-shadow: 0 0 0 3px rgba(26, 66, 118, 0.25);
+  }
+
+  /* زر التسجيل */
+  .submit {
+    width: 100%;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: #fff;
+    background: var(--navy);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    min-height: 56px;
+  }
+
+  .submit:disabled { opacity: 0.6; cursor: default; }
+
+  .form-error {
+    display: none;
+    color: var(--error);
+    text-align: center;
+    font-size: 0.9rem;
+    margin-top: 12px;
+  }
+  .form-error.show { display: block; }
+
+  /* حقل مخفي لمنع السبام (honeypot) */
+  .hp {
+    position: absolute;
+    right: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  /* شاشة الشكر */
+  .thanks {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 70%, #205087 100%);
+    color: #fff;
+    text-align: center;
+    padding: 48px 24px;
+    z-index: 10;
+  }
+
+  .thanks.show {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .thanks img { width: 90px; height: 90px; object-fit: contain; }
+  .thanks h2 { font-size: 1.5rem; font-weight: 700; }
+  .thanks p { font-size: 1rem; color: rgba(255,255,255,0.85); max-width: 320px; }
+
+  .wa-btn {
+    display: inline-block;
+    background: var(--whatsapp);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 14px 28px;
+    margin-top: 8px;
+    min-width: 240px;
+  }
+
+  .wa-link {
+    direction: ltr;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+    word-break: break-all;
+  }
+
+  @media (max-width: 380px) {
+    .degree-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- عنصر استطلاع لأعلى الصفحة: يستخدمه IntersectionObserver لمعرفة
+     الجزء الظاهر فعلاً عند تضمين الصفحة داخل iframe طويل -->
+<div id="top-probe" aria-hidden="true"></div>
+
+<header class="hero">
+  <img src="logo.png" alt="شعار [اسم الجهة]" onerror="this.style.display='none'">
+  <h1>استمارة التسجيل</h1>
+  <p>[اسم الجهة]</p>
+</header>
+
+<main class="card">
+  <form id="reg-form" novalidate>
+
+    <div class="field" data-field="nameAr">
+      <label for="nameAr">الاسم باللغة العربية <span class="req">*</span></label>
+      <input type="text" id="nameAr" name="nameAr" autocomplete="name">
+      <p class="error">من فضلك اكتب الاسم باللغة العربية.</p>
+    </div>
+
+    <div class="field" data-field="nameEn">
+      <label for="nameEn">الاسم باللغة الإنجليزية <span class="req">*</span></label>
+      <input type="text" id="nameEn" name="nameEn" class="ltr" autocomplete="name">
+      <p class="error">من فضلك اكتب الاسم باللغة الإنجليزية.</p>
+    </div>
+
+    <div class="field" data-field="phone">
+      <label for="phone">رقم الهاتف المفعّل على واتساب <span class="req">*</span></label>
+      <input type="tel" id="phone" name="phone" class="ltr" inputmode="numeric" autocomplete="tel">
+      <p class="hint">اكتب الرقم مع رمز الدولة، مثال: <span dir="ltr">966501234567</span></p>
+      <p class="error">اكتب رقمًا صحيحًا: أرقام فقط مع رمز الدولة (من 8 إلى 15 رقمًا).</p>
+    </div>
+
+    <div class="field" data-field="degree">
+      <span class="group-label">الدرجة المناسبة لحضرتك <span class="req">*</span></span>
+      <div class="degree-grid">
+        <label class="radio-card"><input type="radio" name="degree" value="دبلوم"><span>دبلوم</span></label>
+        <label class="radio-card"><input type="radio" name="degree" value="بكالوريوس"><span>بكالوريوس</span></label>
+        <label class="radio-card"><input type="radio" name="degree" value="ماجستير"><span>ماجستير</span></label>
+        <label class="radio-card"><input type="radio" name="degree" value="دكتوراه"><span>دكتوراه</span></label>
+        <label class="radio-card full"><input type="radio" name="degree" value="محاضرة مجانية"><span>محاضرة مجانية</span></label>
+      </div>
+      <p class="error">من فضلك اختر الدرجة المناسبة.</p>
+    </div>
+
+    <div class="field" data-field="referrerPhone">
+      <label for="referrerPhone">رقم شخص رشّحك لنا <span class="hint" style="display:inline">(اختياري)</span></label>
+      <input type="tel" id="referrerPhone" name="referrerPhone" class="ltr" inputmode="numeric">
+      <p class="error">اكتب أرقامًا فقط مع رمز الدولة، أو اترك الحقل فارغًا.</p>
+    </div>
+
+    <div class="field" data-field="email">
+      <label for="email">البريد الإلكتروني <span class="req">*</span></label>
+      <input type="email" id="email" name="email" class="ltr" autocomplete="email">
+      <p class="error">من فضلك اكتب بريدًا إلكترونيًا صحيحًا.</p>
+    </div>
+
+    <div class="field" data-field="country">
+      <label for="country">الدولة <span class="req">*</span></label>
+      <input type="text" id="country" name="country" autocomplete="country-name">
+      <p class="error">من فضلك اكتب الدولة.</p>
+    </div>
+
+    <div class="field" data-field="nationality">
+      <label for="nationality">الجنسية <span class="req">*</span></label>
+      <input type="text" id="nationality" name="nationality">
+      <p class="error">من فضلك اكتب الجنسية.</p>
+    </div>
+
+    <div class="field" data-field="source">
+      <label for="source">من فين عرفت عننا؟ <span class="hint" style="display:inline">(اختياري)</span></label>
+      <select id="source" name="source">
+        <option value="">اختر…</option>
+        <option value="واتساب">واتساب</option>
+        <option value="تيليجرام">تيليجرام</option>
+        <option value="تويتر">تويتر</option>
+        <option value="سناب شات">سناب شات</option>
+        <option value="من خلال أحد أعضاء الأكاديمية">من خلال أحد أعضاء الأكاديمية</option>
+        <option value="imo">imo</option>
+      </select>
+    </div>
+
+    <!-- honeypot: لا يظهر للزائر، وأي قيمة فيه تعني روبوت -->
+    <div class="hp" aria-hidden="true">
+      <label>لا تملأ هذا الحقل <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <button type="submit" class="submit" id="submit-btn">تسجيل</button>
+    <p class="form-error" id="form-error">حدث خطأ في الاتصال. تحقق من الإنترنت وحاول مرة أخرى.</p>
+  </form>
+</main>
+
+<!-- شاشة الشكر: تظهر مكان الاستمارة بدون إعادة تحميل -->
+<section class="thanks" id="thanks" aria-live="polite">
+  <img src="logo.png" alt="" onerror="this.style.display='none'">
+  <h2>تم التسجيل بنجاح ✅</h2>
+  <p>شكرًا لتسجيلك معنا. فريق <span id="thanks-org">[اسم الجهة]</span> هيتواصل معاك على واتساب في أقرب وقت.</p>
+  <a class="wa-btn" id="wa-btn" href="#" target="_blank" rel="noopener">تواصل معنا على واتساب</a>
+  <p class="wa-link" id="wa-link"></p>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ CONFIG — عدّل هذه القيم فقط ============ */
+  var CONFIG = {
+    // الجزء بعد /d/e/ في رابط viewform الخاص بنموذج Google
+    formId: '1FAIpQLSdjiYT7zNCgkNzUJSFPw8-MwiPpxM6X595BsJff9FgUBmnxcA',
+
+    // أرقام الحقول entry.XXXXXXXX لكل سؤال، بنفس ترتيب النموذج
+    fields: {
+      nameAr:        'entry.39322190',
+      nameEn:        'entry.583077823',
+      phone:         'entry.1927464741',
+      degree:        'entry.1733299827',
+      referrerPhone: 'entry.240025701',
+      email:         'entry.1408157409',
+      country:       'entry.181505883',
+      nationality:   'entry.1796681842',
+      source:        'entry.1862517709'
+    },
+
+    orgName: '[اسم الجهة]',
+    whatsapp: '201000000000' // رقم الواتساب بصيغة دولية بدون +
+  };
+  /* ========== نهاية CONFIG ========== */
+
+  var form = document.getElementById('reg-form');
+  var submitBtn = document.getElementById('submit-btn');
+  var formError = document.getElementById('form-error');
+  var thanks = document.getElementById('thanks');
+
+  // رقم أعلى نقطة ظاهرة من الصفحة (مهم عند التضمين داخل iframe طويل)
+  var visibleTop = 0;
+  if ('IntersectionObserver' in window) {
+    var probe = document.getElementById('top-probe');
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        // الفرق بين أعلى العنصر وأعلى الجزء الظاهر فعلاً من الـ iframe
+        visibleTop = Math.max(0, e.intersectionRect.top - e.boundingClientRect.top);
+      });
+    }, { threshold: [0] }).observe(probe);
+  }
+
+  function setInvalid(name, invalid) {
+    var wrap = form.querySelector('[data-field="' + name + '"]');
+    if (wrap) wrap.classList.toggle('invalid', invalid);
+    return !invalid;
+  }
+
+  function validate() {
+    var ok = true;
+
+    var nameAr = form.nameAr.value.trim();
+    ok = setInvalid('nameAr', nameAr.length < 2) && ok;
+
+    var nameEn = form.nameEn.value.trim();
+    ok = setInvalid('nameEn', nameEn.length < 2) && ok;
+
+    var phone = form.phone.value.replace(/[\s-]/g, '');
+    ok = setInvalid('phone', !/^[0-9]{8,15}$/.test(phone)) && ok;
+
+    var degree = form.querySelector('input[name="degree"]:checked');
+    ok = setInvalid('degree', !degree) && ok;
+
+    var ref = form.referrerPhone.value.replace(/[\s-]/g, '');
+    ok = setInvalid('referrerPhone', ref !== '' && !/^[0-9]{8,15}$/.test(ref)) && ok;
+
+    var email = form.email.value.trim();
+    ok = setInvalid('email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) && ok;
+
+    ok = setInvalid('country', form.country.value.trim() === '') && ok;
+    ok = setInvalid('nationality', form.nationality.value.trim() === '') && ok;
+
+    return ok;
+  }
+
+  // إخفاء رسالة الخطأ أثناء الكتابة
+  form.addEventListener('input', function (e) {
+    var wrap = e.target.closest('[data-field]');
+    if (wrap) wrap.classList.remove('invalid');
+  });
+  form.addEventListener('change', function (e) {
+    var wrap = e.target.closest('[data-field]');
+    if (wrap) wrap.classList.remove('invalid');
+  });
+
+  function showThanks() {
+    document.getElementById('thanks-org').textContent = CONFIG.orgName;
+    var wa = 'https://wa.me/' + CONFIG.whatsapp;
+    document.getElementById('wa-btn').href = wa;
+    document.getElementById('wa-link').textContent = wa;
+
+    form.style.display = 'none';
+    // ضع شاشة الشكر عند أعلى الجزء الظاهر فعلاً من الصفحة
+    thanks.style.top = visibleTop + 'px';
+    thanks.classList.add('show');
+
+    // تسجيل حدث "تسجيل مكتمل" في GoatCounter
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      window.goatcounter.count({ event: true, path: 'form-submitted' });
+    }
+  }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    formError.classList.remove('show');
+
+    // honeypot: روبوت — أظهر نجاحًا وهميًا ولا ترسل شيئًا
+    if (form.website && form.website.value !== '') {
+      showThanks();
+      return;
+    }
+
+    if (!validate()) {
+      var firstInvalid = form.querySelector('.field.invalid');
+      if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'جاري الإرسال…';
+
+    var params = new URLSearchParams();
+    var f = CONFIG.fields;
+    params.append(f.nameAr, form.nameAr.value.trim());
+    params.append(f.nameEn, form.nameEn.value.trim());
+    params.append(f.phone, form.phone.value.replace(/[\s-]/g, ''));
+    params.append(f.degree, form.querySelector('input[name="degree"]:checked').value);
+    params.append(f.referrerPhone, form.referrerPhone.value.replace(/[\s-]/g, ''));
+    params.append(f.email, form.email.value.trim());
+    params.append(f.country, form.country.value.trim());
+    params.append(f.nationality, form.nationality.value.trim());
+    params.append(f.source, form.source.value);
+
+    fetch('https://docs.google.com/forms/d/e/' + CONFIG.formId + '/formResponse', {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    }).then(function () {
+      // الرد opaque لكن الطلب اكتمل — الصف يظهر في الشيت
+      showThanks();
+    }).catch(function () {
+      formError.classList.add('show');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'تسجيل';
+    });
+  });
+})();
+</script>
+
+<!-- عداد الزيارات GoatCounter: أنشئ حسابًا مجانيًا على goatcounter.com
+     واستبدل <account> باسم حسابك، ثم أزل علامتي التعليق.
+     لاستبعاد زياراتك افتح الصفحة مرة على كل جهاز بالرابط المنتهي بـ #toggle-goatcounter
+<script data-goatcounter="https://<account>.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+-->
+</body>
+</html>
